@@ -18,12 +18,15 @@
     --gold: #ffcf56;
     --white: #ffffff;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 html, body {
     margin: 0; padding: 0;
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100vh;
+    height: calc(var(--app-height, 100vh));
     overflow: hidden;
     touch-action: none;
+    overscroll-behavior: none;
     font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
     background: var(--cream);
     color: var(--brown);
@@ -32,9 +35,11 @@ html, body {
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: calc(var(--app-height, 100vh));
     display: flex;
     flex-direction: column;
     background: linear-gradient(180deg, var(--cream) 0%, var(--cream2) 100%);
+    touch-action: none;
 }
 
 /* 상단 헤더 */
@@ -79,7 +84,6 @@ html, body {
     box-shadow: 0 3px 8px rgba(122,82,48,0.15);
     font-size: 18px;
     display: flex; align-items: center; justify-content: center;
-    touch-action: manipulation;
 }
 
 /* 씬 */
@@ -162,7 +166,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     box-shadow: 0 3px 8px rgba(122,82,48,0.15);
     font-family: inherit;
     color: var(--brown);
-    touch-action: manipulation;
 }
 .actionBtn:active { transform: scale(0.93); }
 .actionBtn .ic { font-size: 24px; }
@@ -196,7 +199,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     position: absolute; top: 10px; right: 12px;
     width: 30px; height: 30px; border-radius: 50%;
     border: none; background: #f0e4d4; font-size: 15px; color: var(--brown);
-    touch-action: manipulation;
 }
 .bigBtn {
     margin-top: 14px;
@@ -206,12 +208,11 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     background: linear-gradient(135deg, var(--pink), var(--pink-dark));
     color: white;
     box-shadow: 0 4px 12px rgba(255,143,171,0.5);
-    touch-action: manipulation;
 }
 .bigBtn:active { transform: scale(0.95); }
 
 /* 미니게임 캔버스 카드 */
-.gameCanvasWrap {
+.gameArea {
     position: relative;
     width: 100%;
     height: 46vh;
@@ -219,8 +220,35 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     overflow: hidden;
     margin-top: 6px;
     background: var(--sky);
+    touch-action: none;
 }
-canvas.gameCanvas { width: 100%; height: 100%; }
+.gameItem {
+    position: absolute;
+    font-size: 34px;
+    line-height: 1;
+    transform: translate(-50%, -50%);
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+}
+.ballItem { font-size: 40px; width: 56px; height: 56px; }
+.bubbleItem {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    border: 2px solid rgba(180,220,255,0.9);
+    font-size: 0;
+}
+.bubbleItem.popped { display: none; }
+.fallItem { font-size: 30px; width: 44px; height: 44px; }
+#bathDog, #walkDog {
+    position: absolute;
+    font-size: 44px;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+}
+#walkDog { top: auto; bottom: 14%; transition: transform 0.12s ease; }
 #playScoreTxt, #walkScoreTxt { font-size: 13px; color: var(--brown-light); margin-top: 8px; }
 
 /* 샵 */
@@ -233,7 +261,6 @@ canvas.gameCanvas { width: 100%; height: 100%; }
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 22px;
     box-shadow: 0 2px 6px rgba(122,82,48,0.12);
-    touch-action: manipulation;
 }
 .shopItem.selected { border-color: var(--gold); }
 .shopItem .price { font-size: 10px; margin-top: 3px; color: var(--brown-light); }
@@ -291,7 +318,7 @@ canvas.gameCanvas { width: 100%; height: 100%; }
         <div class="card">
             <button class="closeX" id="closePlay">✕</button>
             <div class="cardTitle">🎾 공놀이! 공이 나타나면 빨리 터치하세요</div>
-            <div class="gameCanvasWrap"><canvas class="gameCanvas" id="playCanvas"></canvas></div>
+            <div class="gameArea" id="playArea"></div>
             <div id="playScoreTxt">잡은 공: 0 / 5</div>
         </div>
     </div>
@@ -301,7 +328,7 @@ canvas.gameCanvas { width: 100%; height: 100%; }
         <div class="card">
             <button class="closeX" id="closeBath">✕</button>
             <div class="cardTitle">🛁 손가락으로 문질러서 거품을 없애주세요</div>
-            <div class="gameCanvasWrap"><canvas class="gameCanvas" id="bathCanvas"></canvas></div>
+            <div class="gameArea" id="bathArea"><div id="bathDog">🐩</div></div>
             <div id="bathScoreTxt">깨끗함: 0%</div>
         </div>
     </div>
@@ -311,7 +338,7 @@ canvas.gameCanvas { width: 100%; height: 100%; }
         <div class="card">
             <button class="closeX" id="closeWalk">✕</button>
             <div class="cardTitle">🚶 화면을 계속 터치해서 솜이와 산책해요!</div>
-            <div class="gameCanvasWrap"><canvas class="gameCanvas" id="walkCanvas"></canvas></div>
+            <div class="gameArea" id="walkArea"><div id="walkDog">🐩</div></div>
             <div id="walkScoreTxt">모은 하트: 0</div>
         </div>
     </div>
@@ -361,20 +388,47 @@ function showErrorBanner(msg) {
 }
 
 // ======================================================
-// 탭 헬퍼 (click 이벤트가 억제되는 일부 iOS 환경 대비, touchend+click 이중 처리)
+// 뷰포트 높이 보정 (iOS 주소창 접힘/펼침, 확대 대응)
+// ======================================================
+function updateAppHeight() {
+    document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
+}
+updateAppHeight();
+window.addEventListener("resize", updateAppHeight);
+window.addEventListener("orientationchange", updateAppHeight);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateAppHeight);
+}
+
+// ======================================================
+// 확대/축소(핀치 줌) 및 더블탭 줌 차단
+// ======================================================
+document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
+document.addEventListener("gesturechange", function(e) { e.preventDefault(); });
+document.addEventListener("touchmove", function(e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+let lastTapTime = 0;
+document.addEventListener("touchend", function(e) {
+    const now = Date.now();
+    if (now - lastTapTime < 300) e.preventDefault();
+    lastTapTime = now;
+}, { passive: false });
+
+// ======================================================
+// 탭 헬퍼 (Pointer Events로 마우스/터치를 통일 처리 - 가장 안정적인 방식)
 // ======================================================
 function addTap(el, handler) {
     if (!el) return;
-    let lastTouchTime = 0;
-    el.addEventListener("touchend", function(e) {
-        lastTouchTime = Date.now();
-        e.preventDefault();
-        handler(e);
-    }, { passive: false });
-    el.addEventListener("click", function(e) {
-        if (Date.now() - lastTouchTime < 600) return; // touchend에서 이미 처리됨
-        handler(e);
-    });
+    if (window.PointerEvent) {
+        el.addEventListener("pointerup", function(e) {
+            e.preventDefault();
+            handler(e);
+        });
+    } else {
+        // 구형 브라우저 대비 폴백
+        el.addEventListener("click", function(e) { handler(e); });
+    }
 }
 
 // ======================================================
@@ -825,7 +879,8 @@ function floatText(x, y, text, color) {
 // ======================================================
 // 쓰다듬기 (씬 직접 터치)
 // ======================================================
-sceneCanvas.addEventListener("touchstart", (e) => {
+sceneCanvas.style.touchAction = "none";
+sceneCanvas.addEventListener("pointerdown", (e) => {
     ensureAudio();
     if (dogAnim.petCooldown > 0) return;
     dogAnim.petCooldown = 40;
@@ -835,10 +890,9 @@ sceneCanvas.addEventListener("touchstart", (e) => {
     addXp(2);
     sfxBark();
     const rect = sceneCanvas.getBoundingClientRect();
-    const t = e.touches[0];
-    spawnParticle(t.clientX - rect.left, t.clientY - rect.top, "💗", "#ff8fab");
+    spawnParticle(e.clientX - rect.left, e.clientY - rect.top, "💗", "#ff8fab");
     updateUI();
-}, { passive: true });
+});
 
 setInterval(() => { if (dogAnim.petCooldown > 0) dogAnim.petCooldown--; }, 50);
 
@@ -888,75 +942,75 @@ addTap(document.getElementById("btnSleep"), () => {
 });
 
 // ======================================================
-// 놀아주기 미니게임 (반응속도 공놀이)
+// 공통: 미니게임 영역 정리 유틸
 // ======================================================
-const playCanvas = document.getElementById("playCanvas");
-const pctx = playCanvas.getContext("2d");
+function clearArea(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+// ======================================================
+// 놀아주기 미니게임 (반응속도 공놀이) - DOM 요소 기반
+// ======================================================
+const playArea = document.getElementById("playArea");
 let playState = null;
 
 addTap(document.getElementById("btnPlay"), () => {
     ensureAudio();
     document.getElementById("playOverlay").classList.add("show");
-    setupGameCanvas(playCanvas);
-    playState = { round: 0, caught: 0, ball: null, active: true };
+    clearArea(playArea);
+    playState = { round: 0, caught: 0, ballEl: null, active: true, timers: [] };
     document.getElementById("playScoreTxt").innerText = "잡은 공: 0 / 5";
     nextBall();
 });
-function setupGameCanvas(cv) {
-    const rect = cv.parentElement.getBoundingClientRect();
-    cv.width = rect.width * devicePixelRatio;
-    cv.height = rect.height * devicePixelRatio;
-    cv._w = rect.width; cv._h = rect.height;
-}
 function nextBall() {
-    if (!playState || playState.round >= 5) { endPlayGame(); return; }
+    if (!playState || !playState.active) return;
+    if (playState.round >= 5) { endPlayGame(); return; }
     playState.round++;
     const delay = Math.random() * 900 + 400;
-    setTimeout(() => {
+    const tid = setTimeout(() => {
         if (!playState || !playState.active) return;
-        const x = Math.random() * (playCanvas._w - 60) + 30;
-        const y = Math.random() * (playCanvas._h - 60) + 30;
-        playState.ball = { x, y, r: 26, life: 70 };
-        drawPlayFrame();
+        spawnBall();
     }, delay);
+    playState.timers.push(tid);
 }
-function drawPlayFrame() {
-    if (!playState || !playState.active) return;
-    const ctx = pctx;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-    ctx.clearRect(0, 0, playCanvas._w, playCanvas._h);
-    ctx.fillStyle = "#bfe3ff";
-    ctx.fillRect(0, 0, playCanvas._w, playCanvas._h);
-    if (playState.ball) {
-        const b = playState.ball;
-        b.life--;
-        ctx.font = (b.r*2) + "px Arial";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("🎾", b.x, b.y);
-        if (b.life <= 0) { playState.ball = null; nextBall(); return; }
-    }
-    if (playState.ball) requestAnimationFrame(drawPlayFrame);
-}
-playCanvas.addEventListener("touchstart", (e) => {
-    if (!playState || !playState.ball) return;
-    const rect = playCanvas.getBoundingClientRect();
-    const t = e.touches[0];
-    const x = t.clientX - rect.left, y = t.clientY - rect.top;
-    const b = playState.ball;
-    if (Math.hypot(x-b.x, y-b.y) < b.r + 14) {
+function spawnBall() {
+    const rect = playArea.getBoundingClientRect();
+    const x = Math.random() * (rect.width - 60) + 30;
+    const y = Math.random() * (rect.height - 60) + 30;
+    const el = document.createElement("div");
+    el.className = "gameItem ballItem";
+    el.innerText = "🎾";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    playArea.appendChild(el);
+    playState.ballEl = el;
+
+    addTap(el, () => {
+        if (!playState || !playState.active || playState.ballEl !== el) return;
         playState.caught++;
-        playState.ball = null;
+        el.remove();
+        playState.ballEl = null;
         sfxHeart();
         document.getElementById("playScoreTxt").innerText = "잡은 공: " + playState.caught + " / 5";
         nextBall();
-    }
-});
+    });
+
+    const missTid = setTimeout(() => {
+        if (!playState || !playState.active || playState.ballEl !== el) return;
+        el.remove();
+        playState.ballEl = null;
+        nextBall();
+    }, 1200);
+    playState.timers.push(missTid);
+}
 addTap(document.getElementById("closePlay"), endPlayGame);
 function endPlayGame() {
     if (!playState) return;
-    document.getElementById("playOverlay").classList.remove("show");
-    const caught = playState.caught;
     playState.active = false;
+    playState.timers.forEach(clearTimeout);
+    document.getElementById("playOverlay").classList.remove("show");
+    clearArea(playArea);
+    const caught = playState.caught;
     playState = null;
     if (caught > 0) {
         state.stats.happiness = clamp(state.stats.happiness + caught * 6);
@@ -970,82 +1024,69 @@ function endPlayGame() {
 }
 
 // ======================================================
-// 씻기기 미니게임 (거품 문지르기)
+// 씻기기 미니게임 (거품 문지르기) - DOM 요소 기반
 // ======================================================
-const bathCanvas = document.getElementById("bathCanvas");
-const bactx = bathCanvas.getContext("2d");
+const bathArea = document.getElementById("bathArea");
 let bathState = null;
 
 addTap(document.getElementById("btnBath"), () => {
     ensureAudio();
     currentExpression = "dirty";
     document.getElementById("bathOverlay").classList.add("show");
-    setupGameCanvas(bathCanvas);
+    // bathDog 요소만 남기고 정리
+    Array.from(bathArea.querySelectorAll(".bubbleItem")).forEach(b => b.remove());
+
+    const rect = bathArea.getBoundingClientRect();
+    const cols = 6, rows = 4;
     const bubbles = [];
-    const cols = 7, rows = 5;
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-            bubbles.push({
-                x: (c + 0.5) * (bathCanvas._w / cols),
-                y: (r + 0.5) * (bathCanvas._h / rows),
-                r: 18 + Math.random()*6,
-                popped: false
-            });
+            const el = document.createElement("div");
+            el.className = "gameItem bubbleItem";
+            const x = (c + 0.5) * (rect.width / cols) + (Math.random()-0.5) * 10;
+            const y = (r + 0.5) * (rect.height / rows) + (Math.random()-0.5) * 10;
+            el.style.left = x + "px";
+            el.style.top = y + "px";
+            bathArea.appendChild(el);
+            bubbles.push(el);
         }
     }
-    bathState = { bubbles, total: bubbles.length, popped: 0 };
-    drawBathFrame();
+    bathState = { bubbles, total: bubbles.length, popped: 0, pointerDown: false, endTimer: null };
+    document.getElementById("bathScoreTxt").innerText = "깨끗함: 0%";
 });
-function drawBathFrame() {
+
+function popBubbleAt(clientX, clientY) {
     if (!bathState) return;
-    const ctx = bactx;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-    ctx.clearRect(0,0,bathCanvas._w, bathCanvas._h);
-    ctx.fillStyle = "#cfeeff";
-    ctx.fillRect(0,0,bathCanvas._w, bathCanvas._h);
-    ctx.font = "34px Arial";
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText("🐩", bathCanvas._w/2, bathCanvas._h/2);
-    bathState.bubbles.forEach(b => {
-        if (b.popped) return;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(180,220,255,0.9)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-    });
-}
-function bathTouch(clientX, clientY) {
-    if (!bathState) return;
-    const rect = bathCanvas.getBoundingClientRect();
-    const x = clientX - rect.left, y = clientY - rect.top;
-    let changed = false;
-    bathState.bubbles.forEach(b => {
-        if (!b.popped && Math.hypot(x-b.x, y-b.y) < b.r + 10) {
-            b.popped = true;
-            bathState.popped++;
-            changed = true;
-        }
-    });
-    if (changed) {
+    const el = document.elementFromPoint(clientX, clientY);
+    if (el && el.classList && el.classList.contains("bubbleItem") && !el.classList.contains("popped")) {
+        el.classList.add("popped");
+        bathState.popped++;
         sfxPop();
         const pct = Math.round(bathState.popped / bathState.total * 100);
         document.getElementById("bathScoreTxt").innerText = "깨끗함: " + pct + "%";
-        drawBathFrame();
         if (bathState.popped >= bathState.total) {
-            setTimeout(endBathGame, 400);
+            bathState.endTimer = setTimeout(endBathGame, 400);
         }
     }
 }
-bathCanvas.addEventListener("touchstart", (e) => { for (const t of e.touches) bathTouch(t.clientX, t.clientY); });
-bathCanvas.addEventListener("touchmove", (e) => { for (const t of e.touches) bathTouch(t.clientX, t.clientY); });
+bathArea.addEventListener("pointerdown", (e) => {
+    if (!bathState) return;
+    bathState.pointerDown = true;
+    popBubbleAt(e.clientX, e.clientY);
+});
+bathArea.addEventListener("pointermove", (e) => {
+    if (!bathState || !bathState.pointerDown) return;
+    popBubbleAt(e.clientX, e.clientY);
+});
+window.addEventListener("pointerup", () => { if (bathState) bathState.pointerDown = false; });
+
 addTap(document.getElementById("closeBath"), endBathGame);
 function endBathGame() {
     if (!bathState) return;
+    if (bathState.endTimer) clearTimeout(bathState.endTimer);
     document.getElementById("bathOverlay").classList.remove("show");
     const pct = bathState.popped / bathState.total;
+    Array.from(bathArea.querySelectorAll(".bubbleItem")).forEach(b => b.remove());
     bathState = null;
     currentExpression = "idle";
     if (pct > 0) {
@@ -1059,66 +1100,86 @@ function endBathGame() {
 }
 
 // ======================================================
-// 산책 미니게임 (탭으로 하트 모으기)
+// 산책 미니게임 (탭으로 하트 모으기) - DOM 요소 기반
 // ======================================================
-const walkCanvas = document.getElementById("walkCanvas");
-const wactx = walkCanvas.getContext("2d");
+const walkArea = document.getElementById("walkArea");
+const walkDogEl = document.getElementById("walkDog");
 let walkState = null;
 
 addTap(document.getElementById("btnWalk"), () => {
     ensureAudio();
     document.getElementById("walkOverlay").classList.add("show");
-    setupGameCanvas(walkCanvas);
-    walkState = { hearts: 0, timeLeft: 15, hop: 0, items: [], active: true };
+    Array.from(walkArea.querySelectorAll(".fallItem")).forEach(el => el.remove());
+    walkState = { hearts: 0, timeLeft: 15, hop: 0, items: [], active: true, rafId: null, intervalId: null };
     document.getElementById("walkScoreTxt").innerText = "모은 하트: 0 (15초)";
-    const timer = setInterval(() => {
-        if (!walkState) { clearInterval(timer); return; }
+
+    walkState.intervalId = setInterval(() => {
+        if (!walkState) return;
         walkState.timeLeft--;
         document.getElementById("walkScoreTxt").innerText = "모은 하트: " + walkState.hearts + " (" + walkState.timeLeft + "초)";
-        if (Math.random() < 0.6) {
-            walkState.items.push({ x: Math.random()*(walkCanvas._w-40)+20, y: -20, speed: Math.random()*1+1.4, type: Math.random()<0.75?"💗":"🍪" });
-        }
-        if (walkState.timeLeft <= 0) { clearInterval(timer); endWalkGame(); }
+        if (Math.random() < 0.6) spawnFallItem();
+        if (walkState.timeLeft <= 0) endWalkGame();
     }, 1000);
-    requestAnimationFrame(walkLoop);
+
+    walkState.rafId = requestAnimationFrame(walkLoop);
 });
+
+function spawnFallItem() {
+    const rect = walkArea.getBoundingClientRect();
+    const x = Math.random() * (rect.width - 40) + 20;
+    const type = Math.random() < 0.75 ? "💗" : "🍪";
+    const el = document.createElement("div");
+    el.className = "gameItem fallItem";
+    el.innerText = type;
+    el.style.left = x + "px";
+    el.style.top = "-20px";
+    walkArea.appendChild(el);
+    const item = { el, x, y: -20, speed: Math.random() * 1 + 1.4 };
+    walkState.items.push(item);
+    addTap(el, () => {
+        if (!walkState || !walkState.active) return;
+        const idx = walkState.items.indexOf(item);
+        if (idx === -1) return;
+        walkState.items.splice(idx, 1);
+        el.remove();
+        walkState.hearts++;
+        sfxHeart();
+        document.getElementById("walkScoreTxt").innerText = "모은 하트: " + walkState.hearts + " (" + walkState.timeLeft + "초)";
+    });
+}
+
 function walkLoop() {
     if (!walkState || !walkState.active) return;
-    const ctx = wactx;
-    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-    ctx.clearRect(0,0,walkCanvas._w, walkCanvas._h);
-    ctx.fillStyle = "#e3f7d8";
-    ctx.fillRect(0,0,walkCanvas._w, walkCanvas._h);
-    ctx.font = "38px Arial"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    const hopY = walkCanvas._h*0.75 - Math.abs(Math.sin(walkState.hop))*14;
+    const rect = walkArea.getBoundingClientRect();
     walkState.hop += 0.25;
-    ctx.fillText("🐩", walkCanvas._w/2, hopY);
-    walkState.items.forEach(it => { it.y += it.speed; ctx.fillText(it.type, it.x, it.y); });
-    walkState.items = walkState.items.filter(it => it.y < walkCanvas._h + 30);
-    requestAnimationFrame(walkLoop);
-}
-walkCanvas.addEventListener("touchstart", (e) => {
-    if (!walkState) return;
-    const rect = walkCanvas.getBoundingClientRect();
-    const t = e.touches[0];
-    const x = t.clientX - rect.left, y = t.clientY - rect.top;
-    walkState.hop += 2;
+    const hopOffset = -Math.abs(Math.sin(walkState.hop)) * 14;
+    walkDogEl.style.transform = `translate(-50%, ${hopOffset}px)`;
+    walkState.items.forEach(it => {
+        it.y += it.speed;
+        it.el.style.top = it.y + "px";
+    });
     for (let i = walkState.items.length - 1; i >= 0; i--) {
-        const it = walkState.items[i];
-        if (Math.hypot(x-it.x, y-it.y) < 30) {
-            walkState.hearts++;
-            walkState.items.splice(i,1);
-            sfxHeart();
-            document.getElementById("walkScoreTxt").innerText = "모은 하트: " + walkState.hearts + " (" + walkState.timeLeft + "초)";
+        if (walkState.items[i].y > rect.height + 30) {
+            walkState.items[i].el.remove();
+            walkState.items.splice(i, 1);
         }
     }
+    walkState.rafId = requestAnimationFrame(walkLoop);
+}
+
+walkArea.addEventListener("pointerdown", () => {
+    if (walkState) walkState.hop += 2;
 });
+
 addTap(document.getElementById("closeWalk"), endWalkGame);
 function endWalkGame() {
     if (!walkState) return;
-    document.getElementById("walkOverlay").classList.remove("show");
-    const hearts = walkState.hearts;
     walkState.active = false;
+    if (walkState.intervalId) clearInterval(walkState.intervalId);
+    if (walkState.rafId) cancelAnimationFrame(walkState.rafId);
+    document.getElementById("walkOverlay").classList.remove("show");
+    Array.from(walkArea.querySelectorAll(".fallItem")).forEach(el => el.remove());
+    const hearts = walkState.hearts;
     walkState = null;
     if (hearts >= 0) {
         state.stats.happiness = clamp(state.stats.happiness + Math.min(30, hearts * 5));
