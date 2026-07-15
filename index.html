@@ -18,18 +18,24 @@
     --gold: #ffcf56;
     --white: #ffffff;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+/* 모바일 웹 앱 기본 방어 코드 (드래그, 확대, 롱프레스 선택 원천 차단) */
+* { 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+    user-select: none; 
+    -webkit-user-select: none;
+    touch-action: none; /* 브라우저 기본 제스처 무시 */
+}
 html, body {
     margin: 0; padding: 0;
     width: 100%;
     height: 100vh;
     height: calc(var(--app-height, 100vh));
     overflow: hidden;
-    touch-action: none;
-    overscroll-behavior: none;
-    font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+    position: fixed; /* iOS 바운스 스크롤 예방 */
     background: var(--cream);
     color: var(--brown);
+    -webkit-text-size-adjust: none; /* 자동 텍스트 확대 방지 */
 }
 #app {
     position: relative;
@@ -39,7 +45,6 @@ html, body {
     display: flex;
     flex-direction: column;
     background: linear-gradient(180deg, var(--cream) 0%, var(--cream2) 100%);
-    touch-action: none;
 }
 
 /* 상단 헤더 */
@@ -47,7 +52,7 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px;
+    padding: 12px 14px;
     z-index: 3;
 }
 #nameBadge {
@@ -84,6 +89,7 @@ html, body {
     box-shadow: 0 3px 8px rgba(122,82,48,0.15);
     font-size: 18px;
     display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
 }
 
 /* 씬 */
@@ -95,7 +101,7 @@ html, body {
     overflow: hidden;
     box-shadow: inset 0 0 0 3px rgba(255,255,255,0.6);
 }
-canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
+canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; display: block;}
 #xpBarWrap {
     position: absolute;
     left: 10px; right: 10px; bottom: 10px;
@@ -116,7 +122,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
 #stats {
     display: flex;
     justify-content: space-around;
-    padding: 10px 14px 4px;
+    padding: 12px 14px 4px;
     gap: 8px;
 }
 .statItem {
@@ -166,6 +172,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     box-shadow: 0 3px 8px rgba(122,82,48,0.15);
     font-family: inherit;
     color: var(--brown);
+    cursor: pointer;
 }
 .actionBtn:active { transform: scale(0.93); }
 .actionBtn .ic { font-size: 24px; }
@@ -199,6 +206,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     position: absolute; top: 10px; right: 12px;
     width: 30px; height: 30px; border-radius: 50%;
     border: none; background: #f0e4d4; font-size: 15px; color: var(--brown);
+    cursor: pointer;
 }
 .bigBtn {
     margin-top: 14px;
@@ -208,6 +216,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     background: linear-gradient(135deg, var(--pink), var(--pink-dark));
     color: white;
     box-shadow: 0 4px 12px rgba(255,143,171,0.5);
+    cursor: pointer;
 }
 .bigBtn:active { transform: scale(0.95); }
 
@@ -220,7 +229,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     overflow: hidden;
     margin-top: 6px;
     background: var(--sky);
-    touch-action: none;
+    touch-action: none !important; /* 브라우저 제스처 완전 차단 */
 }
 .gameItem {
     position: absolute;
@@ -228,18 +237,19 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     line-height: 1;
     transform: translate(-50%, -50%);
     display: flex; align-items: center; justify-content: center;
-    touch-action: none;
+    touch-action: none !important;
 }
-.ballItem { font-size: 40px; width: 56px; height: 56px; }
+.ballItem { font-size: 40px; width: 56px; height: 56px; cursor: pointer; }
 .bubbleItem {
     width: 40px; height: 40px;
     border-radius: 50%;
     background: rgba(255,255,255,0.85);
     border: 2px solid rgba(180,220,255,0.9);
     font-size: 0;
+    touch-action: none !important;
 }
 .bubbleItem.popped { display: none; }
-.fallItem { font-size: 30px; width: 44px; height: 44px; }
+.fallItem { font-size: 30px; width: 44px; height: 44px; cursor: pointer; }
 #bathDog, #walkDog {
     position: absolute;
     font-size: 44px;
@@ -261,6 +271,7 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 22px;
     box-shadow: 0 2px 6px rgba(122,82,48,0.12);
+    cursor: pointer;
 }
 .shopItem.selected { border-color: var(--gold); }
 .shopItem .price { font-size: 10px; margin-top: 3px; color: var(--brown-light); }
@@ -313,7 +324,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
         <button class="actionBtn" id="btnSleep"><div class="ic">😴</div><div class="tx">재우기</div></button>
     </div>
 
-    <!-- 놀아주기 미니게임 -->
     <div class="overlay" id="playOverlay">
         <div class="card">
             <button class="closeX" id="closePlay">✕</button>
@@ -323,7 +333,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
         </div>
     </div>
 
-    <!-- 씻기기 미니게임 -->
     <div class="overlay" id="bathOverlay">
         <div class="card">
             <button class="closeX" id="closeBath">✕</button>
@@ -333,7 +342,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
         </div>
     </div>
 
-    <!-- 산책 미니게임 -->
     <div class="overlay" id="walkOverlay">
         <div class="card">
             <button class="closeX" id="closeWalk">✕</button>
@@ -343,7 +351,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
         </div>
     </div>
 
-    <!-- 샵 -->
     <div class="overlay" id="shopOverlay">
         <div class="card">
             <button class="closeX" id="closeShop">✕</button>
@@ -355,7 +362,6 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
         </div>
     </div>
 
-    <!-- 레벨업 -->
     <div class="overlay" id="levelUpOverlay">
         <div class="card" id="levelUpCard">
             <div id="levelUpEmoji">🎉</div>
@@ -368,27 +374,17 @@ canvas#scene { position: absolute; top:0; left:0; width:100%; height:100%; }
 
 <script>
 // ======================================================
-// 전역 에러 표시 (화면에서 바로 원인 확인 가능하도록)
+// 에러 안전 장치
 // ======================================================
 window.addEventListener("error", function(e) {
-    showErrorBanner((e && e.message) || "알 수 없는 오류");
+    console.error(e);
 });
 window.addEventListener("unhandledrejection", function(e) {
-    showErrorBanner((e && e.reason && e.reason.message) || "알 수 없는 오류(Promise)");
+    console.error(e);
 });
-function showErrorBanner(msg) {
-    let el = document.getElementById("errBanner");
-    if (!el) {
-        el = document.createElement("div");
-        el.id = "errBanner";
-        el.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#ff5c5c;color:#fff;font-size:12px;padding:8px 10px;font-family:monospace;white-space:pre-wrap;";
-        document.body.appendChild(el);
-    }
-    el.innerText = "오류 발생: " + msg;
-}
 
 // ======================================================
-// 뷰포트 높이 보정 (iOS 주소창 접힘/펼침, 확대 대응)
+// 뷰포트 높이 실시간 계산 보정 (iOS 상하단 바 대응)
 // ======================================================
 function updateAppHeight() {
     document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
@@ -401,42 +397,58 @@ if (window.visualViewport) {
 }
 
 // ======================================================
-// 확대/축소(핀치 줌) 및 더블탭 줌 차단
+// ★ iOS 사파리 줌/확대 강제 원천 차단 로직 ★
 // ======================================================
-document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
-document.addEventListener("gesturechange", function(e) { e.preventDefault(); });
-document.addEventListener("touchmove", function(e) {
-    if (e.touches && e.touches.length > 1) e.preventDefault();
+// 1. 투핑거 이상 멀티 터치(핀치 줌) 방지
+document.addEventListener("touchstart", function(e) {
+    if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+    }
 }, { passive: false });
+
+// 2. 화면 터치 무브를 통한 제스처 축소/확대 동작 방지
+document.addEventListener("touchmove", function(e) {
+    if (e.scale !== undefined && e.scale !== 1) {
+        e.preventDefault();
+    }
+    // 미니게임 영역이나 스크롤이 필요 없는 전체 레이아웃 바운스 방지
+    if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+    }
+}, { passive: false });
+
+// 3. 더블 탭 확대 완전 봉쇄 (iOS 15+ 대응)
 let lastTapTime = 0;
 document.addEventListener("touchend", function(e) {
     const now = Date.now();
-    if (now - lastTapTime < 300) e.preventDefault();
+    if (now - lastTapTime < 300) {
+        e.preventDefault();
+    }
     lastTapTime = now;
 }, { passive: false });
 
 // ======================================================
-// 탭 헬퍼 (Pointer Events로 마우스/터치를 통일 처리 - 가장 안정적인 방식)
+// 탭 헬퍼 (모바일 터치 및 클릭 통일 및 iOS 딜레이 제거)
 // ======================================================
 function addTap(el, handler) {
     if (!el) return;
+    // 터치 지원 기기는 pointerup으로 300ms 딜레이 없이 즉각 반응
     if (window.PointerEvent) {
         el.addEventListener("pointerup", function(e) {
             e.preventDefault();
             handler(e);
-        });
+        }, { passive: false });
     } else {
-        // 구형 브라우저 대비 폴백
-        el.addEventListener("click", function(e) { handler(e); });
+        el.addEventListener("click", function(e) { 
+            e.preventDefault();
+            handler(e); 
+        }, { passive: false });
     }
 }
 
 // ======================================================
-// 저장 유틸 (localStorage 접근 실패해도 죽지 않도록)
+// 데이터 보관 및 불러오기 (안전 처리)
 // ======================================================
-function safeGetItem(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-function safeSetItem(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
-
 const SAVE_KEY = "jihoon_somi_save_v1";
 
 function defaultState() {
@@ -457,12 +469,12 @@ function defaultState() {
 let state = loadState();
 
 function loadState() {
-    let raw = safeGetItem(SAVE_KEY);
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch(e) {}
     let s = null;
     if (raw) {
         try { s = JSON.parse(raw); } catch (e) { s = null; }
     }
-    // 저장된 데이터가 없거나 형식이 깨져 있으면 기본값으로 안전하게 대체
     const d = defaultState();
     if (!s || typeof s !== "object") s = d;
     s.stats = Object.assign({}, d.stats, s.stats || {});
@@ -475,7 +487,7 @@ function loadState() {
     s.ribbon = s.ribbon || d.ribbon;
     s.theme = s.theme || d.theme;
 
-    // 오프라인 경과 시간에 따라 스탯 서서히 감소 (벌칙 아님, 그냥 자연스러운 변화)
+    // 접속 보상 및 방치 패널티 자연스럽게 완화 적용
     const now = Date.now();
     const elapsedMin = Math.max(0, (now - (s.lastSaved || now)) / 60000);
     const decay = Math.min(40, elapsedMin * 0.5);
@@ -489,13 +501,13 @@ function loadState() {
 
 function saveState() {
     state.lastSaved = Date.now();
-    safeSetItem(SAVE_KEY, JSON.stringify(state));
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e) {}
 }
 
 function xpToNext(level) { return 40 + (level - 1) * 20; }
 
 // ======================================================
-// 오디오 (WebAudio 합성)
+// 오디오 합성 엔진 (WebAudio)
 // ======================================================
 let audioCtx = null;
 function ensureAudio() {
@@ -503,18 +515,20 @@ function ensureAudio() {
     if (audioCtx.state === "suspended") audioCtx.resume();
 }
 function playTone(freq, dur, type, vol, delay, glideTo) {
-    if (!audioCtx) return;
-    const t0 = audioCtx.currentTime + (delay || 0);
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, t0);
-    if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g).connect(audioCtx.destination);
-    osc.start(t0); osc.stop(t0 + dur + 0.05);
+    try {
+        if (!audioCtx) return;
+        const t0 = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g).connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.05);
+    } catch(e){}
 }
 function sfxBark() { ensureAudio(); playTone(520, 0.09, "triangle", 0.18); playTone(700, 0.07, "triangle", 0.12, 0.08); }
 function sfxMunch() { ensureAudio(); playTone(180, 0.09, "square", 0.15); }
@@ -526,7 +540,7 @@ function sfxLevelUp() { ensureAudio(); [523,659,784,1046,1318].forEach((f,i)=>pl
 function sfxHeart() { ensureAudio(); playTone(880, 0.1, "sine", 0.12); }
 
 // ======================================================
-// 씬 캔버스 & 렌더 루프
+// 메인 캔버스 그리기 및 고해상도 조정
 // ======================================================
 const sceneCanvas = document.getElementById("scene");
 const sctx = sceneCanvas.getContext("2d");
@@ -534,10 +548,13 @@ let sceneW = 0, sceneH = 0;
 
 function resizeScene() {
     const rect = sceneCanvas.parentElement.getBoundingClientRect();
-    sceneW = rect.width; sceneH = rect.height;
-    sceneCanvas.width = sceneW * devicePixelRatio;
-    sceneCanvas.height = sceneH * devicePixelRatio;
-    sctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    sceneW = rect.width; 
+    sceneH = rect.height;
+    // 고선명 레티나 디스플레이 최적화
+    const dpr = window.devicePixelRatio || 1;
+    sceneCanvas.width = sceneW * dpr;
+    sceneCanvas.height = sceneH * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener("resize", resizeScene);
 
@@ -548,7 +565,6 @@ const themeBg = {
     sunset: ["#ffe0c2", "#ffc8a8"]
 };
 
-// 파티클 (하트, 반짝임, zzz, 거품 팝)
 let sceneParticles = [];
 function spawnParticle(x, y, text, color, vy) {
     sceneParticles.push({ x, y, text, color, life: 60, maxLife: 60, vy: vy || -0.7, vx: (Math.random()-0.5)*0.6 });
@@ -568,9 +584,8 @@ function drawSceneParticles() {
     });
 }
 
-// 강아지 상태
 let dogAnim = { blinkTimer: 0, blinking: false, tailPhase: 0, breathPhase: 0, mouthOpen: 0, sleeping: false, petCooldown: 0 };
-let currentExpression = "idle"; // idle, happy, eating, sleepy, dirty
+let currentExpression = "idle";
 
 function stageForLevel(level) {
     if (level < 4) return { scale: 0.68, label: "puppy" };
@@ -579,7 +594,6 @@ function stageForLevel(level) {
 }
 
 function drawCloudBits(cx, cy, r) {
-    // 비숑 특유의 풍성한 곱슬 털 표현: 원 둘레에 작은 원들을 붙여 뭉게뭉게 표현
     const bumps = 16;
     for (let i = 0; i < bumps; i++) {
         const angle = (i / bumps) * Math.PI * 2;
@@ -598,15 +612,11 @@ function drawDog(time) {
     const cx = sceneW / 2;
     const groundY = sceneH * 0.78;
 
-    // 숨쉬기
     dogAnim.breathPhase += 0.05;
     const breath = Math.sin(dogAnim.breathPhase) * 3;
-
-    // 꼬리 흔들기 (행복할수록 빠르게)
     const wagSpeed = currentExpression === "happy" ? 0.35 : 0.1;
     dogAnim.tailPhase += wagSpeed;
 
-    // 눈 깜빡임
     dogAnim.blinkTimer -= 1;
     if (dogAnim.blinkTimer <= 0) {
         dogAnim.blinking = !dogAnim.blinking;
@@ -620,7 +630,6 @@ function drawDog(time) {
     const headCy = cy - bodyR * 0.72;
 
     sctx.save();
-    sctx.translate(0, 0);
 
     // 그림자
     sctx.beginPath();
@@ -663,7 +672,7 @@ function drawDog(time) {
         sctx.fill();
     });
 
-    // 귀 (처진 귀)
+    // 귀
     [-1, 1].forEach(side => {
         sctx.save();
         sctx.translate(headCx + side * headR * 0.85, headCy - headR * 0.35);
@@ -754,7 +763,6 @@ function drawDog(time) {
         sctx.beginPath();
         sctx.arc(headCx, mouthY - 3 * baseScale, 8 * baseScale, 0.15 * Math.PI, 0.85 * Math.PI);
         sctx.stroke();
-        // 혀
         sctx.fillStyle = "#ff8fab";
         sctx.beginPath();
         sctx.ellipse(headCx, mouthY + 5 * baseScale, 3.5 * baseScale, 6 * baseScale, 0, 0, Math.PI * 2);
@@ -765,7 +773,6 @@ function drawDog(time) {
         sctx.stroke();
     }
 
-    // 더러움 표시
     if (currentExpression === "dirty") {
         sctx.fillStyle = "rgba(139,94,52,0.5)";
         [[-0.4,-0.1],[0.3,0.15],[0.1,-0.3]].forEach(([dx,dy]) => {
@@ -776,12 +783,9 @@ function drawDog(time) {
     }
 
     sctx.restore();
-
-    return { headCx, headCy, headR, cx, cy: groundY };
 }
 
 function renderLoop(time) {
-    // 배경
     const colors = themeBg[state.theme] || themeBg.sky;
     const grad = sctx.createLinearGradient(0, 0, 0, sceneH);
     grad.addColorStop(0, colors[0]);
@@ -789,13 +793,11 @@ function renderLoop(time) {
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, sceneW, sceneH);
 
-    // 바닥
     sctx.fillStyle = "rgba(255,255,255,0.35)";
     sctx.beginPath();
     sctx.ellipse(sceneW/2, sceneH*0.92, sceneW*0.8, sceneH*0.25, 0, 0, Math.PI*2);
     sctx.fill();
 
-    // 배경 장식 (해/구름/풀)
     sctx.fillStyle = "rgba(255,255,255,0.6)";
     for (let i = 0; i < 3; i++) {
         const cx2 = (sceneW * (0.15 + i * 0.35) + Math.sin(time*0.0002 + i)*10);
@@ -815,7 +817,7 @@ function renderLoop(time) {
 }
 
 // ======================================================
-// UI 업데이트
+// 상태 UI 실시간 동기화
 // ======================================================
 function updateUI() {
     document.getElementById("dogName").innerText = state.name;
@@ -877,10 +879,10 @@ function floatText(x, y, text, color) {
 }
 
 // ======================================================
-// 쓰다듬기 (씬 직접 터치)
+// 쓰다듬기 기능 (메인 씬 터치)
 // ======================================================
-sceneCanvas.style.touchAction = "none";
 sceneCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
     ensureAudio();
     if (dogAnim.petCooldown > 0) return;
     dogAnim.petCooldown = 40;
@@ -892,12 +894,12 @@ sceneCanvas.addEventListener("pointerdown", (e) => {
     const rect = sceneCanvas.getBoundingClientRect();
     spawnParticle(e.clientX - rect.left, e.clientY - rect.top, "💗", "#ff8fab");
     updateUI();
-});
+}, { passive: false });
 
 setInterval(() => { if (dogAnim.petCooldown > 0) dogAnim.petCooldown--; }, 50);
 
 // ======================================================
-// 밥주기
+// 밥주기 액션
 // ======================================================
 addTap(document.getElementById("btnFeed"), () => {
     ensureAudio();
@@ -921,7 +923,7 @@ addTap(document.getElementById("btnFeed"), () => {
 });
 
 // ======================================================
-// 재우기
+// 재우기 액션
 // ======================================================
 addTap(document.getElementById("btnSleep"), () => {
     ensureAudio();
@@ -941,15 +943,12 @@ addTap(document.getElementById("btnSleep"), () => {
     }, 3200);
 });
 
-// ======================================================
-// 공통: 미니게임 영역 정리 유틸
-// ======================================================
 function clearArea(el) {
     while (el.firstChild) el.removeChild(el.firstChild);
 }
 
 // ======================================================
-// 놀아주기 미니게임 (반응속도 공놀이) - DOM 요소 기반
+// 미니게임 1: 놀아주기 (반응속도 탭)
 // ======================================================
 const playArea = document.getElementById("playArea");
 let playState = null;
@@ -1024,7 +1023,7 @@ function endPlayGame() {
 }
 
 // ======================================================
-// 씻기기 미니게임 (거품 문지르기) - DOM 요소 기반
+// 미니게임 2: 씻기기 (거품 드래그 터뜨리기)
 // ======================================================
 const bathArea = document.getElementById("bathArea");
 let bathState = null;
@@ -1033,7 +1032,6 @@ addTap(document.getElementById("btnBath"), () => {
     ensureAudio();
     currentExpression = "dirty";
     document.getElementById("bathOverlay").classList.add("show");
-    // bathDog 요소만 남기고 정리
     Array.from(bathArea.querySelectorAll(".bubbleItem")).forEach(b => b.remove());
 
     const rect = bathArea.getBoundingClientRect();
@@ -1070,14 +1068,18 @@ function popBubbleAt(clientX, clientY) {
     }
 }
 bathArea.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
     if (!bathState) return;
     bathState.pointerDown = true;
     popBubbleAt(e.clientX, e.clientY);
-});
+}, { passive: false });
+
 bathArea.addEventListener("pointermove", (e) => {
+    e.preventDefault();
     if (!bathState || !bathState.pointerDown) return;
     popBubbleAt(e.clientX, e.clientY);
-});
+}, { passive: false });
+
 window.addEventListener("pointerup", () => { if (bathState) bathState.pointerDown = false; });
 
 addTap(document.getElementById("closeBath"), endBathGame);
@@ -1100,7 +1102,7 @@ function endBathGame() {
 }
 
 // ======================================================
-// 산책 미니게임 (탭으로 하트 모으기) - DOM 요소 기반
+// 미니게임 3: 산책 (아이템 받기)
 // ======================================================
 const walkArea = document.getElementById("walkArea");
 const walkDogEl = document.getElementById("walkDog");
@@ -1167,9 +1169,10 @@ function walkLoop() {
     walkState.rafId = requestAnimationFrame(walkLoop);
 }
 
-walkArea.addEventListener("pointerdown", () => {
+walkArea.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
     if (walkState) walkState.hop += 2;
-});
+}, { passive: false });
 
 addTap(document.getElementById("closeWalk"), endWalkGame);
 function endWalkGame() {
@@ -1192,7 +1195,7 @@ function endWalkGame() {
 }
 
 // ======================================================
-// 샵
+// 상점 상호작용
 // ======================================================
 const ribbonOptions = [
     { id: "none", label: "없음", price: 0 },
@@ -1267,11 +1270,16 @@ addTap(document.getElementById("closeShop"), () => {
 });
 
 // ======================================================
-// 초기화
+// 엔진 시작 및 화면 리사이즈 순서 보정
 // ======================================================
-resizeScene();
-updateUI();
-requestAnimationFrame(renderLoop);
+document.addEventListener("DOMContentLoaded", () => {
+    resizeScene();
+    updateUI();
+    requestAnimationFrame(renderLoop);
+});
+// 창 크기 변경 시 즉각 그래픽 해상도 정렬
+window.addEventListener("resize", resizeScene);
+
 setInterval(saveState, 8000);
 window.addEventListener("pagehide", saveState);
 window.addEventListener("visibilitychange", () => { if (document.hidden) saveState(); });
